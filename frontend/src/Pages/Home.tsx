@@ -1,5 +1,5 @@
 import { ArrowRight, BriefcaseBusiness, FileText, Sparkles, Upload , Gauge ,Send, UploadCloud, X} from 'lucide-react'
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { data, Link } from 'react-router-dom'
 
 
@@ -37,16 +37,24 @@ function Home() {
         iconClass: 'bg-[#edf0df] text-[#627858]',
     },
 ]
-    const submit_Resume = () => {
+    const submit_Resume = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault()
+        if (!resumeFile) return
+
+        const formData = new FormData()
+        formData.append("resume", resumeFile);
         fetch("http://localhost:3000/upload",{
             method: 'POST',
-            body: resumeFile
+            body: formData
         })
         .then((res) => {
             if(!res.ok) throw new Error("Failed to Upload");
             return res.json();
         })
         .then(data => console.log(data))
+        .catch((err) => {
+            console.error(err.message)
+        })
     }
     return (
         <>
@@ -121,7 +129,7 @@ function Home() {
                     </label>
                     <div className="flex items-center justify-between gap-3 mt-2">
                         {resumeFile ? <button className="text-xs font-medium text-[#78827e] underline decoration-[#c5cec8] underline-offset-4 hover:text-[#31443a]" type="button" onClick={() => setResumeFile(null)}>Remove file</button> : <span className="text-[11px] text-[#9aa39e]">Choose a resume file to continue.</span>}
-                        <button className="inline-flex min-h-10 items-center justify-center rounded-md bg-[#2e775b] px-5 text-xs font-semibold text-white transition hover:bg-[#24674d] disabled:cursor-not-allowed disabled:opacity-45" type="submit" disabled={!resumeFile} onClick={submit_Resume}>Done</button>
+                        <button className="inline-flex min-h-10 items-center justify-center rounded-md bg-[#2e775b] px-5 text-xs font-semibold text-white transition hover:bg-[#24674d] disabled:cursor-not-allowed disabled:opacity-45" type="submit" disabled={!resumeFile}>Done</button>
                     </div>
                     </form>
                 </section>
