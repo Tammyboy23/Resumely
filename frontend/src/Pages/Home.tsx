@@ -1,4 +1,4 @@
-import { ArrowRight, BriefcaseBusiness, FileText, Sparkles, Upload , Gauge ,Send, UploadCloud, X} from 'lucide-react'
+import { ArrowRight, BriefcaseBusiness, FileText, Sparkles, Upload , Gauge ,Send, UploadCloud, X, CloudUpload, LucideCloudUpload} from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { data, Link } from 'react-router-dom'
 
@@ -20,21 +20,21 @@ function Home() {
         value: '0',
         detail: 'saved',
         icon: BriefcaseBusiness,
-        iconClass: 'bg-[#fbe9e2] text-[#bd644c]',
+        iconClass: 'bg-[#e4f2e8] text-[#34745a]',
     },
     {
         label: 'Overall Score',
         value: '0',
         detail: '/100',
         icon: Gauge,
-        iconClass: 'bg-[#b1dcfa] text-[#0095ff]',
+        iconClass: 'bg-[#e4f2e8] text-[#34745a]',
     },
     {
         label: 'Applications',
         value: '0',
         detail : 'Jobs Applied to ',
         icon: Send,
-        iconClass: 'bg-[#edf0df] text-[#627858]',
+        iconClass: 'bg-[#e4f2e8] text-[#34745a]',
     },
 ]
     const submit_Resume = (event: FormEvent<HTMLFormElement>) => {
@@ -43,7 +43,7 @@ function Home() {
 
         const formData = new FormData()
         formData.append("resume", resumeFile);
-        fetch("http://localhost:3000/upload",{
+        fetch("http://localhost:8000/upload",{
             method: 'POST',
             body: formData
         })
@@ -55,6 +55,9 @@ function Home() {
         .catch((err) => {
             console.error(err.message)
         })
+        .finally(() => {
+            setpopup(false);
+        })
     }
     return (
         <>
@@ -62,18 +65,21 @@ function Home() {
             <section className="flex items-end justify-between gap-6 max-[680px]:flex-col max-[680px]:items-start max-[680px]:gap-[18px]">
                 <div>
                     <p className="text-[10px] font-bold tracking-[1.15px] text-[#82908a]">YOUR CAREER WORKSPACE</p>
-                    <h1 className="mt-[10px] wrap-anywhere font-[family-name:var(--font-display)] text-[clamp(32px,3.2vw,43px)] leading-[1.12] text-[#202b28] max-[680px]:max-w-[460px] max-[680px]:text-4xl max-[380px]:text-[32px] font-grotesk font-bold">One Click Away From Your <span className="text-[#498467]">Dream Job.</span></h1>
+                    <h1 className="mt-[10px] wrap-anywhere font-[family-name:var(--font-display)] text-[clamp(32px,3.2vw,43px)] leading-[1.12] text-[#202b28] max-[680px]:max-w-[460px] max-[680px]:text-4xl max-[380px]:text-[32px] font-grotesk font-bold">Dashboard</h1>
                     <p className="mt-[11px] max-w-[530px] wrap-anywhere text-[13px] leading-[1.7] text-[#78827e] max-[680px]:text-xs">Build a resume you feel good about, then keep every opportunity organized.</p>
                 </div>
-                <button className=" flex inline-flex min-h-[43px] items-center justify-center gap-[9px] rounded-xl bg-[#2e775b] px-4 text-xs font-semibold text-white transition hover:-translate-y-px hover:bg-[#24674d] max-[680px]:self-stretch" type="button" onClick={() => setpopup(true)}><Upload size={17} /> Upload resume</button>
+                <button className=" flex inline-flex min-h-[43px] items-center justify-center gap-[9px] rounded-xl bg-[#2e775b] px-4 text-xs font-semibold text-white transition hover:-translate-y-px hover:bg-[#24674d] max-[680px]:self-stretch" type="button" onClick={() => setpopup(true)}><LucideCloudUpload size={17} /> Upload resume</button>
             </section>
 {/* Boards Stats */}
             <section className="mt-[34px] grid grid-cols-4 gap-[15px] max-[680px]:mt-6 max-[680px]:grid-cols-2 max-[680px]:gap-[10px]" aria-label="Workspace summary">
                 {boardStats.map(({ label, value, detail, icon: Icon, iconClass, isNextStep }) => (
-                    <article key={label} className={`min-h-[134px] rounded-md border border-[#e6ebe7] bg-white p-[18px] max-[680px]:min-h-[122px] max-[680px]:p-[14px] ${isNextStep ? 'max-[680px]:col-span-full max-[680px]:min-h-[100px]' : ''}`}>
-                        <span className={`grid size-[33px] place-items-center rounded-[9px] ${iconClass} ${isNextStep ? 'max-[680px]:float-left max-[680px]:mr-[11px]' : ''}`}><Icon size={18} /></span>
-                        <p className={`mt-[13px] text-[11px] text-[#75817b] ${isNextStep ? 'max-[680px]:mt-0' : ''}`}>{label}</p>
-                        <p className={`mt-1 font-bold text-[#26332e] ${isNextStep ? 'text-[15px] max-[680px]:mt-[6px]' : 'text-[21px]'}`}>
+                    <article key={label} className={` flex  flex-col justify-between min-h-[134px] rounded-xl border border-[#e6ebe7] bg-white p-[18px] max-[680px]:min-h-[122px] max-[680px]:p-[14px] ${isNextStep ? 'max-[680px]:col-span-full max-[680px]:min-h-[100px]' : ''}`}>
+                        <div className="flex justify-between">
+                            <p className={`mt-[13px] text-[11px] text-[#75817b] ${isNextStep ? 'max-[680px]:mt-0' : ''}`}>{label}</p>
+                            <span className={`grid size-[33px] place-items-center rounded-[9px] ${iconClass} ${isNextStep ? 'max-[680px]:float-left max-[680px]:mr-[11px]' : ''}`}><Icon size={18} /></span>
+                            
+                        </div>
+                        <p className={`mt-1 font-bold text-[#26332e] font-jetbrains ${isNextStep ? 'text-[15px] max-[680px]:mt-[6px]' : 'text-[21px]'}`}>
                             {value} {detail && <span className="text-[11px] font-normal text-[#8a938e]">{detail}</span>}
                         </p>
                     </article>
@@ -81,16 +87,16 @@ function Home() {
             </section>
 
             <section className="mt-5 grid grid-cols-[minmax(0,1.65fr)_minmax(230px,.9fr)] gap-4 max-[900px]:grid-cols-[minmax(0,1.4fr)_minmax(205px,.9fr)] max-[680px]:mt-[13px] max-[680px]:grid-cols-1 max-[680px]:gap-3">
-                <article className="min-h-[310px] rounded-md border border-[#e6ebe7] bg-white p-[22px] max-[680px]:min-h-[290px] max-[680px]:p-[18px]">
+                <article className="min-h-[310px] rounded-xl border border-[#e6ebe7] bg-white p-[22px] max-[680px]:min-h-[290px] max-[680px]:p-[18px]">
                     <div className="flex items-center justify-between gap-3 max-[380px]:items-start">
                         <div><p className="text-[10px] font-bold tracking-[1.15px] text-[#82908a]">KEEP IT MOVING</p><h2 className="mt-1.5 text-base font-semibold text-[#27332e]">Recent Stats</h2></div>
-                        <Link className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#347456] hover:text-[#214f3a] max-[380px]:text-[10px]" to="/dashboard/create">Create new <ArrowRight size={15} /></Link>
+                        <Link className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#347456] hover:text-[#214f3a] max-[380px]:text-[10px]" to="/dashboard/create">View Stats <ArrowRight size={15} /></Link>
                     </div>
                     <div className="flex min-h-[210px] flex-col items-center justify-center p-5 text-center">
                         <span className="grid size-[43px] place-items-center rounded-full bg-[#edf3ee] text-[#60806e]"><FileText size={22} /></span>
-                        <h3 className="mt-[13px] text-sm font-semibold text-[#35413b]">Your resume workspace starts here</h3>
-                        <p className="mt-1.5 max-w-[310px] text-[11px] leading-[1.6] text-[#87918b]">Upload Your Resume & Lets Help You Get That Dream Job.</p>
-                        <Link className="mt-[15px] inline-flex min-h-[37px] items-center justify-center gap-[9px] rounded-[5px] border border-[#cbd9d0] bg-white px-4 text-[11px] font-semibold text-[#2d654e]" to="/dashboard/create">Get started <ArrowRight size={16} /></Link>
+                        <h3 className="mt-[13px] text-sm font-semibold text-[#35413b]">Get Your Resume Stats Here</h3>
+                        <p className="mt-1.5 max-w-[310px] text-[11px] leading-[1.6] text-[#87918b]">Upload Your Resume & Lets Help You Get Your Dream Job</p>
+                    <button onClick={() => setpopup(true)} className="mt-[15px] inline-flex min-h-[37px] items-center justify-center gap-[9px] rounded-[5px] border border-[#cbd9d0] bg-white px-4 text-[11px] font-semibold text-[#2d654e]" to="/dashboard/create">Get started <ArrowRight size={16} /></button>
                     </div>
                 </article>
                 <article className="relative min-h-[310px] overflow-hidden rounded-md bg-[#3b6552] px-[22px] py-[25px] text-white max-[900px]:px-[18px] max-[900px]:py-[22px] max-[680px]:min-h-[245px]">

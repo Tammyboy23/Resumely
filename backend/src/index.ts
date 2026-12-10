@@ -7,6 +7,6 @@ const app = express();
 app.use(express.json());
 app.use(cors())
 app.use("/", resumeRouter);
-app.listen(3000, () => {
+app.listen(8000, () => {
     console.log("Resumely Server Running")
 });

@@ -23,7 +23,8 @@
     "mammoth": "^1.13.0",
     "multer": "^2.5.0",
     "openai": "^7.62.0",
-    "pdf-parse": "^1.1.4"
+    "pdf-parse": "^1.1.4",
+    "pg2": "^0.0.1"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
@@ -36,6 +37,7 @@
     "multer@2.5.0": true,
     "pdf-parse@1.1.4": true,
     "mammoth@1.13.0": true,
-    "openai@7.62.0": true
+    "openai@7.62.0": true,
+    "groq-sdk@1.6.0": true
   }
 }
