@@ -14,7 +14,7 @@ function Sidebar() {
             <div className=" flex flex-col ">
                 <NavLink className="flex items-center justify-center gap-[10px] px-[10px] text-[19px] font-bold" to="/dashboard" aria-label="Resumely home">
 
-                <span>Resumely</span>
+                <span>ResuKit</span>
             </NavLink>
             <p className="mt-[46px] mb-3 px-[10px] text-[10px] font-bold tracking-[1.1px] text-[#91a69c]">WORKSPACE</p>
             <nav className="grid gap-[5px]" aria-label="Main navigation">

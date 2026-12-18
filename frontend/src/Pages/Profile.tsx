@@ -5,6 +5,7 @@ function Profile(){
     return(
         <div className="mx-auto max-w-[1120px] animate-[page-in_340ms_ease_both]">
             {/* PROFILE TAB */}
+            <p className="text-[10px] font-bold tracking-[1.15px] text-[#82908a]">ACCOUNTS & SETTINGS</p>
             <h1 className="mt-[10px] mb-3 wrap-anywhere font-grotesk font-bold text-[38px] leading-[1.12] text-[#202b28] max-[680px]:text-[34px]">Profile</h1>
             <div className="relative overflow-hidden bg-[#2e775b] flex p-8 rounded-3xl flex items-center gap-3">
                 {/* Pattern decoration */}
@@ -22,7 +23,7 @@ function Profile(){
                         <h2 className="text-2xl font-bold text-white">
                             Fagboyegun Oluwatamilore
                         </h2>
-                        <p className="text-zinc-200">
+                        <p className="text-zinc-200 text-sm">
                             @tammy23 . Joined OCtober 2025
                         </p>
                     </div>
@@ -31,19 +32,19 @@ function Profile(){
             {/* Tabs */}
             <div className="my-6 flex flex-col px-4 bg-white rounded-xl">
                 <div className="flex justify-between items-center py-4 cursor-pointer">
-                    <div className="flex"><span className='mr-7'>< User size={20}/></span><h4 className="font-bold font-lexend">Profile Details</h4></div>
+                    <div className="flex"><span className='mr-7'>< User size={20}/></span><h4 className=" font-lexend">Profile Details</h4></div>
                     <span className="font-bold">< ChevronRightIcon/></span>
                 </div>
                 <hr className="border-b border-slate-200 ml-12" />
                 <div className="flex justify-between items-center py-4 cursor-pointer">
-                    <div className="flex"><span className='mr-7'>< Bell size={20}/></span><h4 className="font-bold font-lexend">Notifications</h4></div>
+                    <div className="flex"><span className='mr-7'>< Bell size={20}/></span><h4 className=" font-lexend">Notifications</h4></div>
                     <span className="font-bold">< ChevronRightIcon/></span>
                 </div>
             </div>
             {/* 2nd tabs */}
             <div className="my-6 flex flex-col px-4 bg-white rounded-xl">
                 <div className="flex justify-between items-center py-4 cursor-pointer">
-                    <div className="flex"><span className='mr-7'>< SunMoon size={20}/></span><h4 className="font-bold font-lexend">Dark Mode</h4></div>
+                    <div className="flex"><span className='mr-7'>< SunMoon size={20}/></span><h4 className=" font-lexend">Dark Mode</h4></div>
                     <button 
                         type='button'
                         role='switch'
@@ -55,12 +56,12 @@ function Profile(){
                 </div>
                 <hr className="border-b border-slate-200 ml-12" />
                 <div className="flex justify-between items-center py-4 cursor-pointer">
-                    <div className="flex"><span className='mr-7'>< Headset size={20}/></span><h4 className="font-bold font-lexend">Help & Support</h4></div>
+                    <div className="flex"><span className='mr-7'>< Headset size={20}/></span><h4 className=" font-lexend">Help & Support</h4></div>
                     <span className="font-bold">< ChevronRightIcon/></span>
                 </div>
                 <hr className="border-b border-slate-200 ml-12" />
                 <div className="flex justify-between items-center py-4 cursor-pointer">
-                    <div className="flex"><span className='mr-7'>< FileText size={20}/></span><h4 className="font-bold font-lexend">Terms & Conditions</h4></div>
+                    <div className="flex"><span className='mr-7'>< FileText size={20}/></span><h4 className=" font-lexend">Terms & Conditions</h4></div>
                     <span className="font-bold">< ChevronRightIcon/></span>
                 </div>
             </div>
