@@ -1,5 +1,5 @@
 import { ArrowRight, BriefcaseBusiness, FileText, Sparkles, Gauge, Send, UploadCloud, X } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
 interface Resudata {
@@ -13,6 +13,24 @@ function Home() {
     const [data, setdata] = useState<Resudata | null>(null)
     console.log(data)
     const [resumeFile, setResumeFile] = useState<File | null>(null)
+    const [uploadStatus, setUploadStatus] = useState<'idle' | 'uploading' | 'success' | 'error'>('idle')
+    const [uploadError, setUploadError] = useState('')
+    const [uploadProgress, setUploadProgress] = useState(0)
+
+    useEffect(() => {
+        if (uploadStatus !== 'uploading') return
+
+        const timer = window.setInterval(() => {
+            setUploadProgress((progress) => {
+                if (progress >= 92) return progress
+                if (progress >= 75) return Math.min(92, progress + 0.4)
+                if (progress >= 45) return progress + 1
+                return progress + 2
+            })
+        }, 500)
+
+        return () => window.clearInterval(timer)
+    }, [uploadStatus])
     const statEntries = data
         ? (Array.isArray(data.stats) ? data.stats.flatMap((stats) => Object.entries(stats)) : Object.entries(data.stats))
         : []
@@ -46,29 +64,38 @@ function Home() {
         iconClass: 'bg-[#e4f2e8] text-[#34745a]',
     },
 ]
-    const submit_Resume = (event: FormEvent<HTMLFormElement>) => {
+    const submit_Resume = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault()
-        if (!resumeFile) return
+        if (!resumeFile || uploadStatus === 'uploading') return
 
+        setUploadStatus('uploading')
+        setUploadError('')
+        setUploadProgress(5)
         const formData = new FormData()
         formData.append("resume", resumeFile);
-        fetch("http://localhost:8000/upload",{
-            method: 'POST',
-            body: formData
-        })
-        .then((res) => {
-            if(!res.ok) throw new Error("Failed to Upload");
-            return res.json();
-        })
-        .then(data => {
-            setdata(data.Feedback)
-        })
-        .catch((err) => {
-            console.error(err.message)
-        })
-        .finally(() => {
-            setpopup(false);
-        })
+        try {
+            const response = await fetch("http://localhost:8000/upload", {
+                method: 'POST',
+                body: formData
+            })
+            const result: unknown = await response.json().catch(() => null)
+            if (!response.ok) {
+                const message = typeof result === 'object' && result !== null && 'message' in result && typeof result.message === 'string'
+                    ? result.message
+                    : `Upload failed (${response.status}). Please try again.`
+                throw new Error(message)
+            }
+            if (typeof result === 'object' && result !== null && 'Feedback' in result) {
+                setdata(result.Feedback as Resudata)
+            }
+            setUploadProgress(100)
+            await new Promise((resolve) => window.setTimeout(resolve, 350))
+            setUploadStatus('success')
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Something went wrong while uploading. Please try again.'
+            setUploadError(message)
+            setUploadStatus('error')
+        }
     }
     return (
         <>
@@ -154,7 +181,12 @@ function Home() {
                     </div>
                     <form onSubmit={submit_Resume}>
                     <label className="group flex min-h-[176px] cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-[#cbd9d0] bg-[#f8fbf8] px-5 py-6 text-center transition hover:border-[#579174] hover:bg-[#f1f7f2] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#ef9a78]">
-                        <input className="sr-only" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(event) => setResumeFile(event.target.files?.[0] ?? null)} />
+                        <input className="sr-only" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(event) => {
+                            setResumeFile(event.target.files?.[0] ?? null)
+                            setUploadStatus('idle')
+                            setUploadError('')
+                            setUploadProgress(0)
+                        }} />
                         <span className="mb-3 grid size-12 place-items-center rounded-full bg-white text-[#4c8064] shadow-sm"><UploadCloud size={22} /></span>
                         {resumeFile ? (
                             <>
@@ -169,9 +201,24 @@ function Home() {
                         )}
                     </label>
                     <div className="flex items-center justify-between gap-3 mt-2">
-                        {resumeFile ? <button className="text-xs font-medium text-[#78827e] underline decoration-[#c5cec8] underline-offset-4 hover:text-[#31443a]" type="button" onClick={() => setResumeFile(null)}>Remove file</button> : <span className="text-[11px] text-[#9aa39e]">Choose a resume file to continue.</span>}
-                        <button className="inline-flex min-h-10 items-center justify-center rounded-md bg-[#2e775b] px-5 text-xs font-semibold text-white transition hover:bg-[#24674d] disabled:cursor-not-allowed disabled:opacity-45" type="submit" disabled={!resumeFile}>Done</button>
+                        {resumeFile ? <button className="text-xs font-medium text-[#78827e] underline decoration-[#c5cec8] underline-offset-4 hover:text-[#31443a] disabled:opacity-50" type="button" onClick={() => {
+                            setResumeFile(null)
+                            setUploadStatus('idle')
+                            setUploadError('')
+                            setUploadProgress(0)
+                        }} disabled={uploadStatus === 'uploading'}>Remove file</button> : <span className="text-[11px] text-[#9aa39e]">Choose a resume file to continue.</span>}
+                        <button className="inline-flex min-h-10 items-center justify-center rounded-md bg-[#2e775b] px-5 text-xs font-semibold text-white transition hover:bg-[#24674d] disabled:cursor-not-allowed disabled:opacity-45" type="submit" disabled={!resumeFile || uploadStatus === 'uploading'}>{uploadStatus === 'uploading' ? 'Uploading...' : uploadStatus === 'success' ? 'Complete' : 'Done'}</button>
                     </div>
+                    {(uploadStatus === 'uploading' || uploadStatus === 'success') && (
+                        <div className="mt-4" role="status" aria-live="polite">
+                            <div className="h-2 overflow-hidden rounded-full bg-[#e8f0ea]" role="progressbar" aria-label="Uploading and analyzing resume" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgress}>
+                                <div className="h-full rounded-full bg-[#2e775b] transition-[width] duration-300 ease-out" style={{ width: `${uploadProgress}%` }} />
+                            </div>
+                            <p className="mt-2 text-xs text-[#78827e]">{uploadStatus === 'success' ? 'Upload complete.' : 'Uploading and analyzing your resume...'}</p>
+                        </div>
+                    )}
+                    {uploadStatus === 'success' && <p className="mt-4 text-xs font-medium text-[#2e775b]" role="status" aria-live="polite">Resume upload complete. Your stats are ready.</p>}
+                    {uploadStatus === 'error' && <p className="mt-4 text-xs font-medium text-[#b5473c]" role="alert">{uploadError}</p>}
                     </form>
                 </section>
                 </div>
