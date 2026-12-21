@@ -8,8 +8,8 @@ export async function jobsListings(req: Request, res: Response){
         "Content-Type": "application/json"
         },
         body: JSON.stringify({
-        input: { query: "software developer" },
-        max_items: 50
+        input: { },
+        max_items: 200
         })
     }
     );

@@ -1,10 +1,11 @@
-import { ArrowRight, BriefcaseBusiness, FileText, Sparkles, Gauge, Send, UploadCloud, X } from 'lucide-react'
+import { ArrowRight, FileText, Sparkles, Gauge, Send, UploadCloud, X, ScanText } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
 interface Resudata {
     overall: number;
     stats: Record<string, number> | Array<Record<string, number>>;
+    ATS: number;
     tips: string;
 }
 
@@ -43,10 +44,10 @@ function Home() {
         iconClass: 'bg-[#e4f2e8] text-[#34745a]',
     },
     {
-        label: 'Jobs tracked',
-        value: '0',
-        detail: 'saved',
-        icon: BriefcaseBusiness,
+        label: 'ATS compatibility',
+        value: data?.ATS || 0,
+        detail: '/100',
+        icon: ScanText,
         iconClass: 'bg-[#e4f2e8] text-[#34745a]',
     },
     {
@@ -96,6 +97,14 @@ function Home() {
             setUploadError(message)
             setUploadStatus('error')
         }
+    }
+
+    const closeCompletedUpload = () => {
+        setpopup(false)
+        setResumeFile(null)
+        setUploadStatus('idle')
+        setUploadError('')
+        setUploadProgress(0)
     }
     return (
         <>
@@ -207,7 +216,14 @@ function Home() {
                             setUploadError('')
                             setUploadProgress(0)
                         }} disabled={uploadStatus === 'uploading'}>Remove file</button> : <span className="text-[11px] text-[#9aa39e]">Choose a resume file to continue.</span>}
-                        <button className="inline-flex min-h-10 items-center justify-center rounded-md bg-[#2e775b] px-5 text-xs font-semibold text-white transition hover:bg-[#24674d] disabled:cursor-not-allowed disabled:opacity-45" type="submit" disabled={!resumeFile || uploadStatus === 'uploading'}>{uploadStatus === 'uploading' ? 'Uploading...' : uploadStatus === 'success' ? 'Complete' : 'Done'}</button>
+                        <button
+                            className="inline-flex min-h-10 items-center justify-center rounded-md bg-[#2e775b] px-5 text-xs font-semibold text-white transition hover:bg-[#24674d] disabled:cursor-not-allowed disabled:opacity-45"
+                            type={uploadStatus === 'success' ? 'button' : 'submit'}
+                            onClick={uploadStatus === 'success' ? closeCompletedUpload : undefined}
+                            disabled={!resumeFile || uploadStatus === 'uploading'}
+                        >
+                            {uploadStatus === 'uploading' ? 'Uploading...' : uploadStatus === 'success' ? 'Complete' : uploadStatus === 'error' ? 'Retry' : 'Done'}
+                        </button>
                     </div>
                     {(uploadStatus === 'uploading' || uploadStatus === 'success') && (
                         <div className="mt-4" role="status" aria-live="polite">

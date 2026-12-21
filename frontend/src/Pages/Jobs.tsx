@@ -1,4 +1,4 @@
-import { ArrowRight, Bookmark, BriefcaseBusiness, ExternalLink, MapPin } from 'lucide-react'
+import { ArrowRight, Bookmark, BriefcaseBusiness, ExternalLink, MapPin, Search, Wallet } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -180,6 +180,17 @@ function Jobs() {
                     </button>
                 ))}
             </div>
+            {active === 1 && (
+                <label className="mx-auto mb-3 flex min-h-11 w-full max-w-[620px] items-center gap-2.5 rounded-lg border border-[#dfe7e1] bg-white px-3.5 text-[#78827e] transition focus-within:border-[#78a58a] focus-within:ring-2 focus-within:ring-[#e5f0e8]">
+                    <Search size={17} aria-hidden="true" />
+                    <input
+                        type="search"
+                        aria-label="Search jobs"
+                        readOnly
+                        className="min-w-0 flex-1 bg-transparent text-xs text-[#26332e] outline-none placeholder:text-[#9aa39e]"
+                    />
+                </label>
+            )}
             <section className="min-h-[380px] overflow-hidden rounded-md border border-[#e6ebe7] bg-white">
                 <div className="grid grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_auto] border-b border-[#e8ece8] px-5 py-4 text-[9px] font-bold tracking-[.8px] text-[#8a938e] max-[680px]:hidden">
                     <span>OPPORTUNITY</span><span className="max-[680px]:hidden">LOCATION & PAY</span><span className="max-[680px]:hidden">SAVE</span>
@@ -212,7 +223,7 @@ function Jobs() {
                                     </div>
                                     <div className="min-w-0 space-y-2 max-[680px]:col-span-2 max-[680px]:row-start-2 max-[680px]:flex max-[680px]:flex-wrap max-[680px]:items-center max-[680px]:gap-x-3 max-[680px]:gap-y-1.5 max-[680px]:border-t max-[680px]:border-[#edf1ed] max-[680px]:pt-3">
                                         {job.location && <p className="flex items-center gap-1.5 truncate text-[10px] text-[#68746d] max-[680px]:text-[11px]"><MapPin className="shrink-0" size={12} />{job.location}</p>}
-                                        {job.salaryText && <p className="text-[11px] font-semibold text-[#35413b] max-[680px]:text-xs">{job.salaryText}</p>}
+                                        <p className="flex items-center gap-2">< Wallet size={10}/>{job.salaryText && <p className="text-[11px] font-semibold text-[#35413b] max-[680px]:text-xs">{job.salaryText}</p>}</p>
                                         {(job.postedAgo || job.postedDate) && <p className="text-[10px] text-[#929b95] max-[680px]:w-full">Posted {job.postedAgo || job.postedDate}</p>}
                                     </div>
                                     <button type="button" onClick={() => toggleSaved(job)} aria-label={isSaved ? `Remove ${job.title} from saved jobs` : `Save ${job.title}`} aria-pressed={isSaved} className={`inline-flex size-9 shrink-0 items-center justify-center gap-1.5 rounded-md transition max-[680px]:col-start-2 max-[680px]:row-start-1 max-[680px]:self-start ${isSaved ? 'bg-[#eaf2ec] text-[#2e775b]' : 'text-[#6b7770] hover:bg-[#f1f5f2] hover:text-[#2e775b]'}`}>
